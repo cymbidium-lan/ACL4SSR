@@ -1,3 +1,4 @@
+# Sub-Store template: add subscription nodes to the generated Mihomo profile.
 port: 7890
 ipv6: true
 
@@ -40,6 +41,13 @@ dns:
       - 172.64.0.0/13
 
 proxy-groups:
+  - name: Antigravity-US-Lock
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Rocket.png
+    type: select
+    include-all: true
+    # Keep the existing zgo_us name segment or append [AG-US] to a verified US node.
+    filter: '(?i)\[AG-US\]|(?<![a-z0-9])zgo[-_ ]+us(?![a-z0-9])'
+    empty-fallback: REJECT
   - name: ori
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Panda.png
     type: select
@@ -198,42 +206,42 @@ proxy-groups:
   - name: 香港节点
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png
     include-all: true
-    filter: (?i)港|HK|hk|Hong Kong|HongKong|hongkong
+    filter: '(?i)🇭🇰|港|Hong[ _-]*Kong|(?<![a-z])(?:HK|HKG)(?![a-z])'
     type: url-test
     interval: 300
     tolerance: 50
   - name: 日本节点
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png
     include-all: true
-    filter: (?i)日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan
+    filter: '(?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|Japan|(?<![a-z])(?:JP|JPN)(?![a-z])'
     type: url-test
     interval: 300
     tolerance: 50
   - name: 美国节点
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png
     include-all: true
-    filter: (?i)美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States
+    filter: '(?i)🇺🇸|美国|美[东西中]|(?<![一-龥])美(?![一-龥])|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|United[ _-]*States|(?<![a-z])(?:US|USA)(?![a-z])'
     type: url-test
     interval: 300
     tolerance: 50
   - name: 台湾节点
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png
     include-all: true
-    filter: (?i)台|新北|彰化|TW|Taiwan
+    filter: '(?i)🇹🇼|台|臺|新北|彰化|Taiwan|(?<![a-z])(?:TW|TWN)(?![a-z])'
     type: url-test
     interval: 300
     tolerance: 50
   - name: 狮城节点
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png
     include-all: true
-    filter: (?i)新加坡|坡|狮城|SG|Singapore
+    filter: '(?i)🇸🇬|新加坡|坡|狮城|Singapore|(?<![a-z])(?:SG|SGP)(?![a-z])'
     type: url-test
     interval: 300
     tolerance: 50
   - name: 韩国节点
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png
     include-all: true
-    filter: (?i)KR|Korea|KOR|首尔|韩|韓
+    filter: '(?i)🇰🇷|Korea|首尔|韩|韓|(?<![a-z])(?:KR|KOR)(?![a-z])'
     type: url-test
     interval: 300
     tolerance: 50
@@ -249,6 +257,7 @@ proxy-groups:
       - Twitter
       - OpenAi
       - AI节点
+      - Antigravity-US-Lock
       - 油管视频
       - 苹果服务
       - 全球直连
@@ -285,7 +294,7 @@ rule-providers:
     format: text
     type: http
   BanAD:
-    url: https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/BanAD.list
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanAD.list
     path: ./ruleset/BanAD.list
     behavior: classical
     interval: 86400
@@ -377,18 +386,28 @@ rule-providers:
     type: http
 
 rules:
-
   - DOMAIN-SUFFIX,091128.xyz,DIRECT
+  - DOMAIN-SUFFIX,xjtu.edu.cn,DIRECT
   - RULE-SET,LocalAreaNetwork,全球直连
+  # Windows can match these processes. On iOS the domain rules handle Antigravity.
+  - PROCESS-NAME,Antigravity.exe,Antigravity-US-Lock
+  - PROCESS-NAME,language_server_windows_x64.exe,Antigravity-US-Lock
+  - PROCESS-NAME,agy.exe,Antigravity-US-Lock
+  - DOMAIN-SUFFIX,antigravity.google,Antigravity-US-Lock
+  - DOMAIN-SUFFIX,antigravity.google.com,Antigravity-US-Lock
+  - DOMAIN,cloudcode-pa.googleapis.com,Antigravity-US-Lock
+  - DOMAIN,businessaicode.googleapis.com,Antigravity-US-Lock
+  - DOMAIN,businessaicode.us.rep.googleapis.com,Antigravity-US-Lock
+  - DOMAIN,businessaicode.eu.rep.googleapis.com,Antigravity-US-Lock
   - RULE-SET,UnBan,全球直连
   - RULE-SET,BanAD,广告拦截
   - RULE-SET,BanProgramAD,应用净化
-  - RULE-SET,GoogleCN,全球直连
   - RULE-SET,paper,全球直连
   - RULE-SET,OpenAi,OpenAi
   - DOMAIN-KEYWORD,gemini,AI节点
   - DOMAIN-SUFFIX,ai.google.dev,AI节点
   - RULE-SET,YouTube,油管视频
+  - RULE-SET,GoogleCN,全球直连
   - DOMAIN-KEYWORD,google,AI节点
   - DOMAIN-SUFFIX,googleapis.com,AI节点
   - DOMAIN-SUFFIX,gstatic.com,AI节点
