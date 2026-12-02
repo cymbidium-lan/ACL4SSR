@@ -29,8 +29,8 @@ dns:
     - "+.091128.xyz"
     - "+.xjtu.edu.cn"
   fallback:
-    - https://1.1.1.1/dns-query
-    - https://dns.google/dns-query
+    - 'https://1.1.1.1/dns-query#节点选择'
+    - 'https://dns.google/dns-query#节点选择'
   fallback-filter:
     geoip: true
     geoip-code: CN
