@@ -321,6 +321,7 @@ rule-providers:
       # Authentication and frontend assets on shared Google hosts.
       - DOMAIN,accounts.google.com
       - DOMAIN,oauth2.googleapis.com
+      - DOMAIN,openidconnect.googleapis.com
       - DOMAIN,apis.google.com
       - DOMAIN,ssl.gstatic.com
       - DOMAIN,www.gstatic.com
