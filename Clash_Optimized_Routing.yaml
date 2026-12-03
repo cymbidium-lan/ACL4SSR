@@ -55,7 +55,7 @@ proxy-groups:
     type: select
     include-all: true
     # Keep the existing zgo_us name segment or append [AG-US] to a verified US node.
-    filter: '(?i)\[AG-US\]|(?<![a-z0-9])zgo[-_ ]+us(?![a-z0-9])'
+    filter: &antigravity-us-nodes '(?i)\[AG-US\]|(?<![a-z0-9])zgo[-_ ]+us(?![a-z0-9])'
     empty-fallback: REJECT
   - name: ori
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Panda.png
@@ -154,17 +154,17 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
     type: select
     proxies:
-      - ori
-      - 节点选择
-      - 自动选择
-      - 狮城节点
-      - 香港节点
-      - 台湾节点
-      - 日本节点
-      - 美国节点
-      - 韩国节点
-      - 手动切换
-      - DIRECT
+      - 油管自动
+    include-all: true
+    exclude-filter: *antigravity-us-nodes
+  - name: 油管自动
+    type: url-test
+    include-all: true
+    exclude-filter: *antigravity-us-nodes
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
   - name: 苹果服务
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png
     type: select
@@ -281,6 +281,50 @@ proxy-groups:
       - 韩国节点
 
 rule-providers:
+  YouTube-Core:
+    type: inline
+    behavior: classical
+    payload:
+      - DOMAIN-SUFFIX,youtube.com
+      - DOMAIN-SUFFIX,youtu.be
+      - DOMAIN-SUFFIX,youtube-nocookie.com
+      - DOMAIN-SUFFIX,googlevideo.com
+      - DOMAIN-SUFFIX,ytimg.com
+      - DOMAIN,yt3.ggpht.com
+      - DOMAIN,yt3.googleusercontent.com
+      - DOMAIN,youtubei.googleapis.com
+      - DOMAIN,youtube.googleapis.com
+      - DOMAIN,youtubeembeddedplayer.googleapis.com
+  Gemini-Antigravity:
+    type: inline
+    behavior: classical
+    payload:
+      - DOMAIN-SUFFIX,gemini.google.com
+      - DOMAIN-SUFFIX,gemini.app.google
+      - DOMAIN-SUFFIX,gemini.gstatic.com
+      - DOMAIN-SUFFIX,bard.google.com
+      - DOMAIN-SUFFIX,aistudio.google.com
+      - DOMAIN-SUFFIX,makersuite.google.com
+      - DOMAIN-SUFFIX,ai.google.dev
+      - 'DOMAIN-REGEX,^(geminiweb-pa|alkalimakersuite-pa|alkalimakersuiteapplets\.pa|webchannel-alkalimakersuite-pa)\.clients6?\.google\.com$'
+      - DOMAIN,generativelanguage.googleapis.com
+      - DOMAIN-SUFFIX,antigravity.google
+      - DOMAIN-SUFFIX,antigravity.google.com
+      - DOMAIN-SUFFIX,antigravity-unleash.goog
+      - DOMAIN,antigravity-cli-auto-updater-974169037036.us-central1.run.app
+      - DOMAIN,antigravity-hub-auto-updater-974169037036.us-central1.run.app
+      - DOMAIN,aicode.googleapis.com
+      - DOMAIN,cloudcode-pa.googleapis.com
+      - DOMAIN,cloudaicompanion.googleapis.com
+      - 'DOMAIN-REGEX,^(businessaicode|aiplatform|discoveryengine)(\.[a-z0-9-]+\.rep|\.mtls)?\.googleapis\.com$'
+      - 'DOMAIN-REGEX,^[a-z0-9-]+-(businessaicode|aiplatform|discoveryengine)(\.mtls)?\.googleapis\.com$'
+      # Authentication and frontend assets on shared Google hosts.
+      - DOMAIN,accounts.google.com
+      - DOMAIN,oauth2.googleapis.com
+      - DOMAIN,apis.google.com
+      - DOMAIN,ssl.gstatic.com
+      - DOMAIN,www.gstatic.com
+      - DOMAIN,lh3.googleusercontent.com
   paper:
     url: https://raw.githubusercontent.com/cymbidium-lan/ACL4SSR/main/paper.list
     path: ./ruleset/paper.list
@@ -398,24 +442,22 @@ rules:
   - DOMAIN-SUFFIX,091128.xyz,DIRECT
   - DOMAIN-SUFFIX,xjtu.edu.cn,DIRECT
   - RULE-SET,LocalAreaNetwork,全球直连
-  # Windows can match these processes. On iOS the domain rules handle Antigravity.
-  - PROCESS-NAME,Antigravity.exe,Antigravity-US-Lock
-  - PROCESS-NAME,language_server_windows_x64.exe,Antigravity-US-Lock
-  - PROCESS-NAME,agy.exe,Antigravity-US-Lock
-  - DOMAIN-SUFFIX,antigravity.google,Antigravity-US-Lock
-  - DOMAIN-SUFFIX,antigravity.google.com,Antigravity-US-Lock
-  - DOMAIN,cloudcode-pa.googleapis.com,Antigravity-US-Lock
-  - DOMAIN,businessaicode.googleapis.com,Antigravity-US-Lock
-  - DOMAIN,businessaicode.us.rep.googleapis.com,Antigravity-US-Lock
-  - DOMAIN,businessaicode.eu.rep.googleapis.com,Antigravity-US-Lock
+  # YouTube also takes priority inside the Windows Antigravity process.
+  - RULE-SET,YouTube-Core,油管视频
+  - RULE-SET,YouTube,油管视频
+  # If a selected outbound cannot handle UDP, keep it from falling into other groups.
+  - RULE-SET,YouTube-Core,REJECT
+  - RULE-SET,YouTube,REJECT
+  - RULE-SET,Gemini-Antigravity,Antigravity-US-Lock
+  - RULE-SET,Gemini-Antigravity,REJECT
+  # Windows process fallback for Antigravity connections to other hosts.
+  - 'PROCESS-NAME-REGEX,(?i)^(Antigravity|language_server_windows_x64|agy)\.exe$,Antigravity-US-Lock'
+  - 'PROCESS-NAME-REGEX,(?i)^(Antigravity|language_server_windows_x64|agy)\.exe$,REJECT'
   - RULE-SET,UnBan,全球直连
   - RULE-SET,BanAD,广告拦截
   - RULE-SET,BanProgramAD,应用净化
   - RULE-SET,paper,全球直连
   - RULE-SET,OpenAi,OpenAi
-  - DOMAIN-KEYWORD,gemini,AI节点
-  - DOMAIN-SUFFIX,ai.google.dev,AI节点
-  - RULE-SET,YouTube,油管视频
   - RULE-SET,GoogleCN,全球直连
   - DOMAIN-KEYWORD,google,AI节点
   - DOMAIN-SUFFIX,googleapis.com,AI节点
